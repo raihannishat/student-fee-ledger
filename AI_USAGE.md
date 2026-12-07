@@ -49,6 +49,16 @@
 
 ## Ownership
 
-The overall design was proposed by the AI in the plan. I reviewed the plan and made the decisions listed above.
+The AI wrote most of the code; the decisions and the checking were mine. I set the scope and the constraints
+(English UI, `receivedAt` limited to today, Scalar, UUIDv7, the security and standards pass), reviewed the plan
+before any code was written, and pushed for verification at each step rather than accepting "it works": the
+lock-removal test for concurrency, the QA pass in another time zone, and running the stack in Docker on my own
+machine, which found a build failure the AI had missed.
+
+The parts I made sure I can explain and defend are the ones the assignment is really about: how the per-branch
+counter row and the student row lock keep receipt numbers gapless under concurrent requests and multiple API
+instances, why idempotency keys are unique in the database and not only checked in code, why payments and
+reversals are append-only, and how business dates are fixed to Dhaka time.
+
 Every number in the README (test counts, load test results) comes from runs against real PostgreSQL and Redis,
 not from estimates.
