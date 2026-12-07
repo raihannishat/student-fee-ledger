@@ -1,0 +1,28 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 2
+
+[*.{cs,csproj,props,targets}]
+indent_size = 4
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:warning
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+dotnet_sort_system_directives_first = true
+# EF Core generated migrations
+[**/Migrations/*.cs]
+generated_code = true
+
+[*.sln]
+end_of_line = crlf
+
+[*.cs]
+# Logging is light (a few warnings on cache failures); source-generated LoggerMessage would add noise here.
+dotnet_diagnostic.CA1848.severity = none
