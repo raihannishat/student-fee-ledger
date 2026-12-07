@@ -12,7 +12,10 @@
    - the UI is in English;
    - `receivedAt` may only be earlier today, so closed days never change (see DECISIONS.md);
    - API docs are served with Scalar instead of Swagger UI;
-   - the work is committed in small steps, by me.
+   - the work is committed in small steps, by me;
+   - UUIDv7 for every ID (time-ordered, so inserts stay index-friendly);
+   - a further pass on standard practice and security: security headers, rate limiting, request ids, health
+     checks, non-root containers and a least-privilege database user.
 2. **Build in steps, each verified** against a real PostgreSQL 16 and Redis before moving on: setup API, then the
    ledger (admissions, payments, reversals, reports), the UI, then cache, bonus and load test.
 3. **Verify the tests themselves.** After the concurrency tests passed on the first run, I temporarily removed the
@@ -20,6 +23,8 @@
    were not passing by luck. The lock was put back.
 4. **Check the UI in a real browser.** The whole flow was clicked through with Playwright, with the browser set to
    the New York time zone to prove times still show in Dhaka time.
+5. **Run it the way a reviewer would.** I ran the full stack with `docker compose up --build` on my own machine and
+   let CI run on GitHub; both found problems that the cloud workspace had not (see the last rows below).
 
 ## Where the AI got it wrong, and how it was caught
 
@@ -39,9 +44,11 @@
 | The chosen blue and grey failed WCAG colour contrast (4.0-4.3 : 1). | axe accessibility test in Playwright. | Darker colours (5.1 : 1 and above). |
 | Dependencies with known vulnerabilities: react-router 6 (open redirect, ReDoS) and old transitive packages in the test projects. | `npm audit` and `dotnet list package --vulnerable` added to CI. | react-router 7, Testcontainers 4, pinned patched transitive packages. |
 | The backend Docker image failed to build: the repo-wide `.editorconfig` (analyzer settings, generated-code rules for migrations) is outside the `backend/` build context, so analyzer warnings became errors inside Docker only. | The first real `docker compose up --build` on my machine. | The image build skips analyzers; CI still runs them with the full `.editorconfig`. |
+| Vitest also picked up the Playwright specs in `e2e/` and failed on them. | The first CI run on GitHub. | Vitest only runs `src/**/*.test.ts(x)`; Playwright specs run in the end-to-end job. |
+| CI and the frontend image used Node.js 20, which is already out of support, with GitHub Actions versions that trigger deprecation warnings. | Warnings in the first CI run. | Node.js 24 LTS, current action versions; Dependabot limited to non-major updates. |
 
 ## Ownership
 
 The overall design was proposed by the AI in the plan. I reviewed the plan and made the decisions listed above.
-Every number in the README (test coverage, load test results) comes from runs against real PostgreSQL and Redis,
+Every number in the README (test counts, load test results) comes from runs against real PostgreSQL and Redis,
 not from estimates.
